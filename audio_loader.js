@@ -11,7 +11,7 @@
     )
   );
 
-  const base64 = parts.join("").replace(/\\s/g, "");
+  const base64 = parts.join("").replace(/\s/g, "");
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
