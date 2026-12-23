@@ -20,7 +20,7 @@ controls.autoRotate=false;
 controls.autoRotateSpeed=.65;
 // Remember the viewer's exploration position. Releasing a gesture never resets it,
 // and a reload returns to the last explored view rather than the default camera.
-const CAMERA_STORAGE_KEY='Shivani-lotus-camera-v1';
+const CAMERA_STORAGE_KEY='Cuzii-lotus-camera-v1';
 function saveCameraView(){
  try{localStorage.setItem(CAMERA_STORAGE_KEY,JSON.stringify({
   position:camera.position.toArray(),target:controls.target.toArray()
