@@ -11,7 +11,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidt
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x03020a); scene.fog=new THREE.FogExp2(0x03020a,.018);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100); camera.position.set(0,1.2,16);
-const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.055; controls.minDistance=7; controls.maxDistance=29; controls.target.set(0,-.2,0);
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=false; controls.dampingFactor=.055; controls.minDistance=7; controls.maxDistance=29; controls.target.set(0,-.2,0);
 controls.autoRotate=false;
 // Remember the viewer's exploration position. Releasing a gesture never resets it,
 // and a reload returns to the last explored view rather than the default camera.
@@ -28,6 +28,10 @@ try{
  }
 }catch(_){}
 controls.addEventListener('change',saveCameraView);
+// Save the final camera transform at the end of each mouse/touch gesture too.
+controls.addEventListener('end',saveCameraView);
+window.addEventListener('pagehide',saveCameraView);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveCameraView();});
 const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1.45,.7,.12); composer.addPass(bloom);
 let glow=true, playing=true, startTime=performance.now(), animationDuration=4800;
