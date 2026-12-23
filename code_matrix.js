@@ -146,5 +146,5 @@ photoInput.addEventListener("change", (e) => {
 });
 
 imgEl.onload = () => { buildGrid(); startTime = performance.now(); };
-imgEl.src = "./crush.jpg";
+imgEl.src = "./Admin.png";
 requestAnimationFrame(render);
