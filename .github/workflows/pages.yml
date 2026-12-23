@@ -1,4 +1,5 @@
 name: Deploy static site to GitHub Pages
+# Retry after Pages and Actions settings update.
 
 "on":
   push:
@@ -32,5 +33,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-[executed on device: DESKTOP-I8V5F0E (ef064518-2595-4862-9cc9-7f5b124ac2d2)]
