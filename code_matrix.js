@@ -1,5 +1,3 @@
-[Reading 150 lines from start (total: 150 lines, 0 remaining)]
-
 const canvas = document.getElementById("codeCanvas");
 const ctx = canvas.getContext("2d");
 
