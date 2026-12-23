@@ -88,10 +88,24 @@ musicBtn.addEventListener('click',async()=>{try{if(audio.paused){musicBtn.textCo
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);bloom.setSize(innerWidth,innerHeight)});
 function render(){
  requestAnimationFrame(render);controls.update();
- if(playing){const t=Math.min(1,(performance.now()-startTime)/animationDuration),k=ease(t);cameraQuat.copy(camera.quaternion);
-  for(const mesh of meshes){const ids=mesh.userData.ids;for(let j=0;j<ids.length;j++){const id=ids[j],a=starts[id],b=targets[id],s=scales[id];dummy.position.set(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k);dummy.quaternion.copy(cameraQuat);const pulse=1+Math.sin(performance.now()*.0015+id%23)*.035;dummy.scale.set(.66*s*pulse,.66*s*pulse,1);dummy.updateMatrix();mesh.setMatrixAt(j,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true}
-  if(t>=1)playing=false;
+ // Keep every message billboard facing the camera on every frame. This lets
+ // people orbit and pinch-zoom for as long as they want without text turning edge-on.
+ const t=playing?Math.min(1,(performance.now()-startTime)/animationDuration):1;
+ const k=playing?ease(t):1;
+ cameraQuat.copy(camera.quaternion);
+ for(const mesh of meshes){
+  const ids=mesh.userData.ids;
+  for(let j=0;j<ids.length;j++){
+   const id=ids[j],a=starts[id],b=targets[id],s=scales[id];
+   dummy.position.set(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k);
+   dummy.quaternion.copy(cameraQuat);
+   const pulse=1+Math.sin(performance.now()*.0015+id%23)*.035;
+   dummy.scale.set(.66*s*pulse,.66*s*pulse,1);
+   dummy.updateMatrix();mesh.setMatrixAt(j,dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
  }
+ if(t>=1)playing=false;
  const pulse=1+Math.sin(performance.now()*.002)*.12;heart.scale.setScalar(pulse);glowLight.intensity=glow?3.1:0;
  if(glow)composer.render();else renderer.render(scene,camera);
 }
