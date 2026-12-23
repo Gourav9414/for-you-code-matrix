@@ -17,6 +17,7 @@ controls.minDistance=1.25; controls.maxDistance=85;
 controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 controls.target.set(0,-.2,0);
 controls.autoRotate=false;
+controls.autoRotateSpeed=.65;
 // Remember the viewer's exploration position. Releasing a gesture never resets it,
 // and a reload returns to the last explored view rather than the default camera.
 const CAMERA_STORAGE_KEY='anushka-lotus-camera-v1';
@@ -102,7 +103,15 @@ function replay(){startTime=performance.now();playing=true}
 renderer.domElement.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();saveCameraView()},{passive:false});
 // No gesture or animation automatically resets the viewer's camera.
 document.querySelector('#bloomBtn').addEventListener('click',e=>{glow=!glow;e.currentTarget.textContent='Glow: '+(glow?'On':'Off')});
-document.querySelector('#resetBtn').addEventListener('click',()=>{
+const resetBtn=document.querySelector('#resetBtn'),orbitBtn=document.querySelector('#orbitBtn');
+function setOrbitMode(enabled){
+ controls.autoRotate=enabled;
+ orbitBtn.textContent=enabled?'Orbit: On':'Orbit: Off';
+ orbitBtn.setAttribute('aria-pressed',String(enabled));
+}
+orbitBtn.addEventListener('click',()=>setOrbitMode(!controls.autoRotate));
+resetBtn.addEventListener('click',()=>{
+ setOrbitMode(false);
  try{localStorage.removeItem(CAMERA_STORAGE_KEY)}catch(_){}
  camera.position.set(0,1.2,16);controls.target.set(0,-.2,0);controls.update();saveCameraView();
 });
