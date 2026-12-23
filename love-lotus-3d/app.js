@@ -11,7 +11,11 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidt
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x03020a); scene.fog=new THREE.FogExp2(0x03020a,.018);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100); camera.position.set(0,1.2,16);
-const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=false; controls.dampingFactor=.055; controls.minDistance=7; controls.maxDistance=29; controls.target.set(0,-.2,0);
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=false; controls.dampingFactor=.055;
+controls.enableZoom=true; controls.zoomSpeed=1.35;
+controls.minDistance=1.25; controls.maxDistance=85;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+controls.target.set(0,-.2,0);
 controls.autoRotate=false;
 // Remember the viewer's exploration position. Releasing a gesture never resets it,
 // and a reload returns to the last explored view rather than the default camera.
@@ -30,6 +34,8 @@ try{
 controls.addEventListener('change',saveCameraView);
 // Save the final camera transform at the end of each mouse/touch gesture too.
 controls.addEventListener('end',saveCameraView);
+renderer.domElement.addEventListener('pointerup',saveCameraView);
+renderer.domElement.addEventListener('touchend',saveCameraView,{passive:true});
 window.addEventListener('pagehide',saveCameraView);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveCameraView();});
 const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(scene,camera));
@@ -92,6 +98,8 @@ const heart=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),new THREE.MeshBas
 const glowLight=new THREE.PointLight(0xff278d,3,8);glowLight.position.copy(heart.position);scene.add(glowLight);
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function replay(){startTime=performance.now();playing=true}
+// Double-click is deliberately inert: it must never reset or replay the scene.
+renderer.domElement.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();saveCameraView()},{passive:false});
 // No gesture or animation automatically resets the viewer's camera.
 document.querySelector('#bloomBtn').addEventListener('click',e=>{glow=!glow;e.currentTarget.textContent='Glow: '+(glow?'On':'Off')});
 document.querySelector('#resetBtn').addEventListener('click',()=>{
