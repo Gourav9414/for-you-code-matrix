@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#160713">
+<title>For Jimita ❤️</title>
+<style>
+:root{--pink:#ff6fae;--rose:#ffb5d2;--gold:#ffe2a8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#160713;color:#fff;font-family:Georgia,'Times New Roman',serif}
+body{min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#63213e 0%,#321022 36%,#160713 78%);display:grid;place-items:center}
+#sky,.glow{position:fixed;inset:0;pointer-events:none}
+.glow{background:radial-gradient(circle at 50% 48%,rgba(255,100,166,.18),transparent 38%);animation:breathe 4s ease-in-out infinite}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffe7f1;opacity:.7;animation:twinkle 3s ease-in-out infinite}
+.scene{position:relative;z-index:2;width:min(92vw,620px);padding:28px 20px;text-align:center}
+.eyebrow{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#ffc1d9;margin-bottom:22px}
+.heart-wrap{height:170px;display:grid;place-items:center;margin:0 auto 12px;filter:drop-shadow(0 0 22px rgba(255,90,157,.5))}
+.heart{font-size:clamp(100px,22vw,150px);line-height:1;display:block;animation:heartbeat 1.35s ease-in-out infinite;cursor:pointer;user-select:none}
+h1{font-size:clamp(38px,9vw,68px);font-weight:400;line-height:1.05;margin:16px 0 12px;text-shadow:0 0 28px rgba(255,125,177,.4)}
+h1 em{font-style:normal;color:#ff9fc5}
+.subtitle{font-size:clamp(15px,3.8vw,19px);line-height:1.7;color:#f8cbdc;max-width:440px;margin:0 auto}
+.rule{width:72px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:25px auto}
+button{border:1px solid rgba(255,206,226,.55);border-radius:999px;background:linear-gradient(135deg,#ff8db8,#e84d8b);color:#3a1024;padding:14px 27px;font:700 13px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 8px 32px rgba(255,82,145,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 38px rgba(255,82,145,.4)}
+#message{opacity:0;transform:translateY(12px);transition:all 1s ease;margin:22px auto 0;max-width:450px;color:#ffe4ef;font-size:clamp(17px,4vw,21px);line-height:1.65}
+#message.show{opacity:1;transform:translateY(0)}
+.signature{display:block;margin-top:14px;color:var(--gold);font-size:14px;letter-spacing:.12em}
+.music-note{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#dca9bd;font:11px system-ui,sans-serif;letter-spacing:.12em;opacity:.75}
+.float{position:fixed;bottom:-40px;z-index:1;pointer-events:none;animation:rise linear forwards;opacity:0}
+@keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.12)}28%{transform:scale(1)}42%{transform:scale(1.08)}}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.08)}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.4)}}
+@keyframes rise{0%{transform:translateY(0) rotate(0deg);opacity:0}12%{opacity:.8}100%{transform:translateY(-115vh) rotate(28deg);opacity:0}}
+@media(max-height:650px){.heart-wrap{height:115px}.heart{font-size:100px}.eyebrow{margin-bottom:8px}.rule{margin:14px auto}}
+</style>
+</head>
+<body>
+<div id="sky"></div><div class="glow"></div>
+<main class="scene">
+  <div class="eyebrow">A little something from my heart</div>
+  <div class="heart-wrap"><span class="heart" id="heart">❤️</span></div>
+  <h1>I Love You,<br><em>Jimita</em></h1>
+  <p class="subtitle">Some people make the world feel a little more beautiful. You're that person. ❤️</p>
+  <div class="rule"></div>
+  <button id="openBtn">OPEN MY HEART ✨</button>
+  <div id="message">If I could choose one beautiful moment to keep forever, I'd choose every moment that has you in it.<span class="signature">Always, with love ❤️</span></div>
+</main>
+<div class="music-note" id="musicNote">TAP “OPEN MY HEART” FOR THE MUSIC ♫</div>
+<audio id="song" loop preload="none"></audio>
+<script>
+const sky=document.getElementById('sky');
+for(let i=0;i<75;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*4)+'s';s.style.animationDuration=(2+Math.random()*3)+'s';sky.appendChild(s)}
+function floatHeart(){const h=document.createElement('span');h.className='float';h.textContent=['❤','♡','✦','💕'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'%';h.style.fontSize=(14+Math.random()*22)+'px';h.style.color=['#ff8fba','#ffd5e5','#ffe2a8'][Math.floor(Math.random()*3)];h.style.animationDuration=(7+Math.random()*7)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),15000)}
+setInterval(floatHeart,650);
+const song=document.getElementById('song');let ready=false;
+async function loadSong(){
+ if(ready)return;
+ const urls=Array.from({length:39},(_,i)=>'https://raw.githubusercontent.com/Gourav9414/for-you-code-matrix/main/audio-data/part-'+String(i).padStart(2,'0')+'.txt');
+ const parts=await Promise.all(urls.map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Audio segment unavailable');return (await r.text()).trim()}));
+ const b64=parts.join('').replace(/\s/g,'');const raw=atob(b64);const bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ song.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));ready=true;
+}
+document.getElementById('openBtn').addEventListener('click',async()=>{
+ const btn=document.getElementById('openBtn');btn.textContent='YOU HAVE MY HEART ❤️';
+ document.getElementById('message').classList.add('show');
+ document.getElementById('musicNote').textContent='PLAYING A SONG JUST FOR YOU ♫';
+ try{await loadSong();await song.play()}catch(e){document.getElementById('musicNote').textContent='MUSIC COULD NOT LOAD — PLEASE CHECK YOUR CONNECTION'}
+});
+document.getElementById('heart').addEventListener('click',()=>{for(let i=0;i<12;i++)setTimeout(floatHeart,i*70)});
+</script>
+</body>
+</html>
