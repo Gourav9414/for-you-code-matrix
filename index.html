@@ -1,0 +1,96 @@
+[Reading 94 lines from start (total: 94 lines, 0 remaining)]
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Matrix — Full Frame</title>
+  <style>
+    :root {
+      --bg: #04060c;
+      --panel: #080d18;
+      --border: rgba(120, 220, 255, 0.22);
+      --accent: #ff5ca8;
+      --cyan: #67e8f9;
+      --text: #e2f1ff;
+      --muted: #8aa4bd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #14102b 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 36px;
+    }
+    .topbar {
+      width: 100%; max-width: 980px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+      background: rgba(10, 16, 30, 0.88); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 14px; margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .title { font-size: 0.88rem; color: var(--cyan); letter-spacing: 0.04em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, label.btn {
+      background: #101b33; color: var(--text); border: 1px solid rgba(103, 232, 249, 0.35);
+      border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    }
+    button:hover, select:hover, label.btn:hover { border-color: var(--accent); color: #fff; }
+    input[type="file"] { display: none; }
+    .stage-wrap {
+      width: 100%; max-width: 980px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 40px rgba(255,92,168,0.12); overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; border-radius: 10px; background: #03050a; }
+    .caption { margin-top: 12px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+    .caption span { color: var(--accent); }
+    .range-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--muted); }
+    input[type="range"] { width: 84px; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title">&lt;/&gt; FULL_FRAME_CODE_RENDERER.js</div>
+    <div class="controls">
+      <select id="charsetSelect" title="Character set">
+        <option value="code">Code Tokens (&lt;/&gt; {} () = ; 01)</option>
+        <option value="ascii">Classic ASCII (@%#*+=-:.)</option>
+        <option value="matrix">Matrix Katakana/Digits</option>
+        <option value="hearts">Hearts &amp; Sparks</option>
+      </select>
+      <select id="colorSelect" title="Color mode">
+        <option value="warm">Warm Rose &amp; Gold</option>
+        <option value="cyan">Cyber Cyan</option>
+        <option value="mono">Pure Mono</option>
+        <option value="truecolor">Source Tint</option>
+      </select>
+      <div class="range-wrap">
+        <span>Density</span>
+        <input id="colsRange" type="range" min="70" max="175" value="128" />
+      </div>
+      <button id="replayBtn" type="button">Replay Draw-In</button>
+      <button id="songBtn" type="button">Play Song</button>
+      <label class="btn" for="photoInput">Load Photo</label>
+      <input id="photoInput" type="file" accept="image/*" />
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="codeCanvas" width="960" height="1200"></canvas>
+  </div>
+  <div class="caption">
+    Full-frame live code renderer &bull; <span>Host this folder</span> (<code>index.html</code> + <code>crush.jpg</code> + <code>teri-nazron-ke-sadke.mp3</code>) on GitHub Pages, Netlify Drop, or Vercel for a shareable link.
+  </div>
+
+  <audio id="bgAudio" loop preload="metadata">
+    <source src="./teri-nazron-ke-sadke.mp3" type="audio/mpeg" />
+  </audio>
+  <script src="./code_matrix.js"></script>
+</body>
+</html>
