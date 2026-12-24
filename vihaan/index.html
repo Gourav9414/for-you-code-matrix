@@ -106,9 +106,12 @@ if(!reduceMotion){
     for(const g of glyphs){if(!hostProgress.has(g.host)){const r=g.host.getBoundingClientRect(),center=r.top+r.height*.5;
       // Approach: exploded below the stage, assembled at center. Departure: reverse into fragments above it.
       let p;
+      // Assemble on approach, remain fully readable through the viewport,
+      // then fracture only as the heading exits above the screen.
       if(center>vh*.82)p=0;
-      else if(center>vh*.28)p=(vh*.82-center)/(vh*.54);
-      else if(center> -vh*.22)p=(center+vh*.22)/(vh*.5);
+      else if(center>vh*.55)p=(vh*.82-center)/(vh*.27);
+      else if(center> -vh*.22)p=1;
+      else if(center> -vh*.65)p=(center+vh*.65)/(vh*.43);
       else p=0;
       p=clamp(p,0,1);p=p*p*(3-2*p);hostProgress.set(g.host,p);
     }}
