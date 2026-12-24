@@ -27,13 +27,21 @@ main{position:relative}.wrap{width:min(1180px,88vw);margin:auto}.eyebrow{font:10
 footer{padding:24px 6vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#65717d;font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.footer-right{color:#8c9aa6}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}.reveal.visible{opacity:1;transform:none}
 #toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);padding:12px 18px;background:#d5f6f1;color:#071013;font:10px var(--mono);letter-spacing:.1em;z-index:200;opacity:0;transition:.25s;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+/* SCROLL CINEMA: dimensional section transitions + shatter particles */
+#shatterFX{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+main{perspective:1500px;transform-style:preserve-3d}
+.scroll-scene{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity,filter;transform-origin:50% 50%}
+.scroll-scene .wrap{transform-style:preserve-3d}
+.focus-card,.portrait-frame,.reel,.reel-photo,.about-aside img{transform-style:preserve-3d;will-change:transform}
+.focus-card{transition:transform .18s ease-out,border-color .35s,background .35s}
+@media(prefers-reduced-motion:reduce){#shatterFX{display:none}.scroll-scene{transform:none!important;opacity:1!important;filter:none!important}}
 @media(max-width:850px){body{cursor:auto}#cursor,#cursor-ring{display:none}header{padding:0 5vw}nav{gap:14px}nav a{font-size:8px}.head-right .sound{padding:8px}.hero{grid-template-columns:1fr;padding-top:135px;gap:25px}.hero-visual{min-height:480px}.portrait-frame{height:480px;width:min(100%,430px)}.orbit{width:460px;height:460px}.side-label{right:0}.scroll-hint{display:none}.about-grid,.principles{grid-template-columns:1fr}.about-aside{max-width:480px}.focus-grid{grid-template-columns:1fr 1fr}.reel-grid{grid-template-columns:1fr}.section{padding:95px 0}.section-head{margin-bottom:40px}}
 @media(max-width:560px){header{height:68px}.brand{font-size:15px}nav{display:none}.hero h1{font-size:clamp(72px,21vw,112px)}.hero h1 .outline{margin-left:15vw}.hero-visual{min-height:400px}.portrait-frame{height:410px;width:100%}.orbit{width:380px;height:380px}.data-grid{grid-template-columns:1fr}.focus-grid{grid-template-columns:1fr}.focus-card{min-height:220px}.focus-card h3{margin-top:35px}.section h2{font-size:48px}.reel{min-height:270px}.reel video{min-height:270px}.reel-photo{height:300px}footer{gap:12px;flex-direction:column}.about-aside img{height:290px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="cursor"></div><div id="cursor-ring"></div><div class="noise"></div><canvas id="stars"></canvas><div class="glow"></div><div class="glow two"></div>
+<div id="cursor"></div><div id="cursor-ring"></div><div class="noise"></div><canvas id="stars"></canvas><canvas id="shatterFX" aria-hidden="true"></canvas><div class="glow"></div><div class="glow two"></div>
 <header id="header"><a class="brand" href="#top">V<span>/</span>H</a><nav><a href="#about">Profile</a><a href="#focus">Focus</a><a href="#reel">Visuals</a><a href="#approach">Approach</a></nav><div class="head-right"><button class="sound" id="soundBtn" type="button">♫ SOUND OFF</button></div></header>
 <main id="top">
 <section class="hero wrap">
@@ -59,6 +67,42 @@ document.querySelectorAll('a,button,input,video').forEach(el=>{el.addEventListen
 const header=$('#header');addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>30));
 const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveal.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>reveal.observe(el));
 const canvas=$('#stars'),ctx=canvas.getContext('2d');let stars=[];function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);stars=Array.from({length:Math.min(140,Math.floor(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.2+.2,a:Math.random()*.6+.15,s:Math.random()*.007+.002}))}resize();addEventListener('resize',resize);function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){s.a+=Math.sin(Date.now()*s.s)*.001;ctx.fillStyle='rgba(173,224,230,'+Math.max(.08,s.a)+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(draw)}draw();
+// Scroll Cinema: scroll-linked 3D depth, reverseable transitions and particle shatter bursts.
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scenes=[...document.querySelectorAll('main > section')];
+if(!reduceMotion){
+  scenes.forEach((el,i)=>{el.classList.add('scroll-scene');el.dataset.scene=i});
+  const fx=$('#shatterFX'),fxctx=fx.getContext('2d');let shards=[],fxW=0,fxH=0,lastY=scrollY,scrollTick=false;
+  const fitFX=()=>{const d=Math.min(devicePixelRatio||1,2);fxW=innerWidth;fxH=innerHeight;fx.width=fxW*d;fx.height=fxH*d;fxctx.setTransform(d,0,0,d,0,0)};
+  fitFX();addEventListener('resize',fitFX,{passive:true});
+  const colors=['#79e6e1','#8daeff','#c6a978','#d9f7f4'];
+  function shatter(x,y,dir=1){
+    const count=innerWidth<600?58:112;
+    for(let i=0;i<count;i++){
+      const a=Math.random()*Math.PI*2,speed=1.4+Math.random()*7;
+      shards.push({x:x+(Math.random()-.5)*90,y:y+(Math.random()-.5)*55,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed*dir-1.4,size:2+Math.random()*6,rot:Math.random()*6.28,spin:(Math.random()-.5)*.22,life:1,decay:.009+Math.random()*.012,color:colors[i%colors.length]});
+    }
+  }
+  function animateFX(){
+    fxctx.clearRect(0,0,fxW,fxH);
+    shards=shards.filter(s=>s.life>0);
+    for(const s of shards){s.x+=s.vx;s.y+=s.vy;s.vy+=.055;s.vx*=.992;s.rot+=s.spin;s.life-=s.decay;fxctx.save();fxctx.globalAlpha=Math.max(0,s.life);fxctx.translate(s.x,s.y);fxctx.rotate(s.rot);fxctx.fillStyle=s.color;fxctx.shadowBlur=12;fxctx.shadowColor=s.color;fxctx.beginPath();fxctx.moveTo(0,-s.size);fxctx.lineTo(s.size*.72,s.size*.55);fxctx.lineTo(-s.size*.62,s.size*.8);fxctx.closePath();fxctx.fill();fxctx.restore()}
+    requestAnimationFrame(animateFX);
+  }
+  animateFX();
+  function updateCinema(){
+    scrollTick=false;const vh=innerHeight;
+    for(const el of scenes){const r=el.getBoundingClientRect(),center=r.top+r.height/2,range=(vh+r.height)*.5,proximity=Math.max(0,1-Math.abs(center-vh*.5)/range),signed=Math.max(-1,Math.min(1,(center-vh*.5)/vh));el.style.transform='translate3d(0,'+((1-proximity)*22)+'px,0) perspective(1500px) rotateX('+(-signed*6)+'deg) scale('+(0.925+proximity*.075)+')';el.style.opacity=(.28+proximity*.72).toFixed(3);el.style.filter='blur('+((1-proximity)*4.5).toFixed(2)+'px)'}
+  }
+  function requestCinema(){if(!scrollTick){scrollTick=true;requestAnimationFrame(updateCinema)}}
+  addEventListener('scroll',requestCinema,{passive:true});addEventListener('resize',requestCinema,{passive:true});requestCinema();
+  const thresholds=scenes.slice(1).map(el=>({y:el.offsetTop+Math.min(140,innerHeight*.22),el}));
+  addEventListener('scroll',()=>{const now=scrollY;if(Math.abs(now-lastY)>2){for(const t of thresholds){if((lastY<t.y&&now>=t.y)||(lastY>t.y&&now<=t.y)){const rect=t.el.getBoundingClientRect();shatter(innerWidth*.5,Math.max(100,Math.min(innerHeight-100,rect.top+Math.min(170,innerHeight*.24))),now>lastY?1:-1)}}}lastY=now},{passive:true});
+  document.querySelectorAll('.focus-card,.portrait-frame,.reel-photo,.reel').forEach(card=>{
+    card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform='perspective(900px) rotateX('+(-y*7)+'deg) rotateY('+(x*8)+'deg) translateZ(8px)'});
+    card.addEventListener('pointerleave',()=>{card.style.transform=''});
+  });
+}
 const intro="I'm Vihaan, 23, based in Delhi. I'm a methodical, specification-driven developer focused on game mathematics, interactive systems, AI and technology. I value clarity, precision and deliberate execution.";
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(intro);toast('INTRODUCTION COPIED')}catch(e){toast('CLIPBOARD UNAVAILABLE')}};
 let audio=null,master=null,playing=false;function startSound(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.055;master.connect(audio.destination);const notes=[55,82.41,110,164.81];notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();o.type=i===0?'sine':'triangle';o.frequency.value=f;filter.type='lowpass';filter.frequency.value=360;g.gain.value=i===0?.38:.11;o.connect(filter);filter.connect(g);g.connect(master);o.start()});const lfo=audio.createOscillator(),lg=audio.createGain();lfo.frequency.value=.08;lg.gain.value=18;lfo.connect(lg);lg.connect(master.gain);lfo.start();playing=true;$('#soundBtn').textContent='♫ SOUND ON';$('#soundBtn').classList.add('active')}
